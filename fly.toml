@@ -1,0 +1,43 @@
+# Заполни app = "..." после `fly launch` (либо переименуй в нужное имя).
+app = "hamster-criminal"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  HOST = "0.0.0.0"
+  DATABASE_URL = "file:/data/hamster.db"
+  # WEB_APP_URL устанавливай через `fly secrets set` на адрес фронта.
+  # TELEGRAM_BOT_TOKEN — тоже через fly secrets.
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    hard_limit = 250
+    soft_limit = 200
+
+[[mounts]]
+  source = "hamster_data"
+  destination = "/data"
+  initial_size = "1gb"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "512mb"
+
+[[http_service.checks]]
+  interval = "15s"
+  timeout = "5s"
+  grace_period = "10s"
+  method = "GET"
+  path = "/health"
